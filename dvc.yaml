@@ -22,3 +22,31 @@ stages:
     metrics:
       - reports/metrics.json:
           cache: false
+
+  automl:
+    cmd: python automl.py
+    deps:
+      - automl.py
+      - data/processed/parc_mobile.csv
+      - reports/metrics.json
+    outs:
+      - models/automl_model.joblib
+      - reports/automl_resultats.csv
+      - reports/automl_comparaison.json
+    metrics:
+      - reports/automl_metrics.json:
+          cache: false
+
+  expliquer:
+    cmd: python expliquer.py
+    deps:
+      - expliquer.py
+      - models/automl_model.joblib
+      - data/processed/parc_mobile.csv
+      - reports/automl_comparaison.json
+    outs:
+      - reports/importance_variables.csv
+      - reports/audit_model.json
+      - reports/figures/09_shap_importance.png
+      - reports/figures/10_shap_beeswarm.png
+      - reports/figures/11_shap_waterfall.png

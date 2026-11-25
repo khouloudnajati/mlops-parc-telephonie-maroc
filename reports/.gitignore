@@ -1,3 +1,7 @@
 /comparaison_modeles.csv
 /predictions_test.csv
 /prevision.json
+/automl_resultats.csv
+/automl_comparaison.json
+/importance_variables.csv
+/audit_model.json

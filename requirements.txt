@@ -75,6 +75,7 @@ joblib==1.6.0
 kiwisolver==1.5.1
 kombu==5.7.0
 lazy-importer==0.1.0
+llvmlite==0.50.0
 Mako==1.4.3
 markdown-it-py==4.3.0
 MarkupSafe==3.0.4
@@ -86,6 +87,7 @@ mlflow-tracing==3.18.0
 multidict==7.2.1
 narwhals==2.29.0
 networkx==3.6.1
+numba==0.68.1
 numpy==2.4.6
 omegaconf==2.3.1
 openpyxl==3.1.5
@@ -129,10 +131,12 @@ scipy==1.17.1
 scmrepo==3.6.2
 seaborn==0.13.2
 semver==3.1.2
+shap==0.51.0
 shortuuid==1.0.13
 shtab==1.13.0
 six==1.17.0
 skops==0.16.0
+slicer==0.0.8
 smmap==5.0.3
 SQLAlchemy==2.1.9
 sqlparse==0.6.1

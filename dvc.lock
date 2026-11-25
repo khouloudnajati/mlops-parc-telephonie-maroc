@@ -56,3 +56,75 @@ stages:
       hash: md5
       md5: 8ed5d9a5632b409b406566394031f4aa
       size: 114
+  automl:
+    cmd: python automl.py
+    deps:
+    - path: automl.py
+      hash: md5
+      md5: 6cbb3b7a48263fe16d192fa25a89037d
+      size: 6924
+    - path: data/processed/parc_mobile.csv
+      hash: md5
+      md5: 219c6645ca809f9f044416d664654e19
+      size: 8955
+    - path: reports/metrics.json
+      hash: md5
+      md5: 51b5c8b33853e3193da9377afcd8f18e
+      size: 145
+    outs:
+    - path: models/automl_model.joblib
+      hash: md5
+      md5: 17954341a903a418ff6e1d5c6d5a774e
+      size: 1705
+    - path: reports/automl_comparaison.json
+      hash: md5
+      md5: 643e05d48ff5a9f85681628dde838a2b
+      size: 228
+    - path: reports/automl_metrics.json
+      hash: md5
+      md5: 14c7c2217808efa11ad8d74f1e01ad6a
+      size: 160
+    - path: reports/automl_resultats.csv
+      hash: md5
+      md5: f070cfd5844744d41581c5aa3e2b8022
+      size: 12148
+  expliquer:
+    cmd: python expliquer.py
+    deps:
+    - path: data/processed/parc_mobile.csv
+      hash: md5
+      md5: 219c6645ca809f9f044416d664654e19
+      size: 8955
+    - path: expliquer.py
+      hash: md5
+      md5: 6c5d07e315ea13d3a57a168013cefa93
+      size: 3884
+    - path: models/automl_model.joblib
+      hash: md5
+      md5: 17954341a903a418ff6e1d5c6d5a774e
+      size: 1705
+    - path: reports/automl_comparaison.json
+      hash: md5
+      md5: 643e05d48ff5a9f85681628dde838a2b
+      size: 228
+    outs:
+    - path: reports/audit_model.json
+      hash: md5
+      md5: 5833f4368f83de47c01fc5ce474af9bc
+      size: 605
+    - path: reports/figures/09_shap_importance.png
+      hash: md5
+      md5: 56245771054140b6e18e35e6b1691506
+      size: 111589
+    - path: reports/figures/10_shap_beeswarm.png
+      hash: md5
+      md5: 37e99f5a572ca9e4d64191625c6e1659
+      size: 122168
+    - path: reports/figures/11_shap_waterfall.png
+      hash: md5
+      md5: d6809f13101409e901880d5411e00f0a
+      size: 167728
+    - path: reports/importance_variables.csv
+      hash: md5
+      md5: 7e05cf3a4579a1fcddf259410e31ad9e
+      size: 250
