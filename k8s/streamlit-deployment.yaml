@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telecom-streamlit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telecom-streamlit
+  template:
+    metadata:
+      labels:
+        app: telecom-streamlit
+    spec:
+      containers:
+        - name: streamlit
+          image: telecom-streamlit:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8501
+          env:
+            - name: API_URL
+              value: "http://telecom-api:8000"
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            initialDelaySeconds: 15
+            periodSeconds: 10

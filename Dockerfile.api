@@ -1,0 +1,17 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements-api.txt .
+
+RUN pip install --no-cache-dir -r requirements-api.txt
+
+COPY api.py .
+COPY models/best_model.joblib ./models/
+COPY data/processed/parc_mobile.csv ./data/processed/
+COPY reports/metrics.json ./reports/
+COPY reports/prevision.json ./reports/
+
+EXPOSE 8000
+
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: telecom-streamlit
+spec:
+  type: ClusterIP
+  selector:
+    app: telecom-streamlit
+  ports:
+    - port: 8501
+      targetPort: 8501
