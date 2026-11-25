@@ -1,0 +1,65 @@
+name: Pipeline MLOps Telephonie Maroc
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+
+    runs-on: windows-latest
+
+    env:
+      MPLBACKEND: Agg
+
+    steps:
+
+      - name: Recuperation du projet
+        uses: actions/checkout@v4
+
+      - name: Configuration de Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installation des dependances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Recuperation des donnees ANRT
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force data/raw
+          Copy-Item data/source/parc_telephonie_mobile.xlsx data/raw/parc_telephonie_mobile.xlsx
+
+      - name: Execution du pipeline DVC
+        run: dvc repro --force
+
+      - name: Affichage des metriques
+        run: dvc metrics show
+
+      - name: Validation des resultats
+        shell: python
+        run: |
+          import json
+
+          with open("reports/metrics.json", encoding="utf-8") as f:
+              metrics = json.load(f)
+
+          assert metrics["MAPE"] < 5, "MAPE superieure au seuil de 5 %"
+
+          print("Validation du modele reussie")
+          print("MAPE :", metrics["MAPE"])
+
+      - name: Sauvegarde des resultats
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-mlops
+          path: |
+            reports/
+            models/
+            dvc.lock
