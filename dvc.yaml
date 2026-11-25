@@ -1,0 +1,24 @@
+stages:
+  preparer:
+    cmd: python preparer.py
+    deps:
+      - preparer.py
+      - data/raw/parc_telephonie_mobile.xlsx
+    outs:
+      - data/processed/parc_mobile.csv
+
+  entrainer:
+    cmd: python entrainer.py
+    deps:
+      - entrainer.py
+      - data/processed/parc_mobile.csv
+    outs:
+      - models/best_model.joblib
+      - reports/comparaison_modeles.csv
+      - reports/predictions_test.csv
+      - reports/prevision.json
+      - reports/figures/07_comparaison_modeles.png
+      - reports/figures/08_reel_prediction.png
+    metrics:
+      - reports/metrics.json:
+          cache: false

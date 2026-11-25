@@ -1,0 +1,58 @@
+schema: '2.0'
+stages:
+  preparer:
+    cmd: python preparer.py
+    deps:
+    - path: data/raw/parc_telephonie_mobile.xlsx
+      hash: md5
+      md5: ece943dea013f7411fbaec7097a261b7
+      size: 19575
+    - path: preparer.py
+      hash: md5
+      md5: 475f160bd23c95c99b666ac959b1fbed
+      size: 3135
+    outs:
+    - path: data/processed/parc_mobile.csv
+      hash: md5
+      md5: 219c6645ca809f9f044416d664654e19
+      size: 8955
+  entrainer:
+    cmd: python entrainer.py
+    deps:
+    - path: data/processed/parc_mobile.csv
+      hash: md5
+      md5: 219c6645ca809f9f044416d664654e19
+      size: 8955
+    - path: entrainer.py
+      hash: md5
+      md5: af7262a8fc0ad0f6c98dbbc5ec644828
+      size: 15506
+    outs:
+    - path: models/best_model.joblib
+      hash: md5
+      md5: 65b28834da980df2982cae4293467877
+      size: 142
+    - path: reports/comparaison_modeles.csv
+      hash: md5
+      md5: 0d8a08b543994f4fdf3ccf2486ba1a64
+      size: 452
+    - path: reports/figures/07_comparaison_modeles.png
+      hash: md5
+      md5: 45485e29273af7dce8b7251cb1b6cd73
+      size: 111901
+    - path: reports/figures/08_reel_prediction.png
+      hash: md5
+      md5: fabe6d1e6331572721793c7182890d34
+      size: 288044
+    - path: reports/metrics.json
+      hash: md5
+      md5: 51b5c8b33853e3193da9377afcd8f18e
+      size: 145
+    - path: reports/predictions_test.csv
+      hash: md5
+      md5: 6a3064c82122917b11ff589586be16f7
+      size: 438
+    - path: reports/prevision.json
+      hash: md5
+      md5: 8ed5d9a5632b409b406566394031f4aa
+      size: 114
