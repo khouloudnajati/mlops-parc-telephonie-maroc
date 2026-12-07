@@ -1,68 +1,48 @@
 # Analyse et prévision du parc de la téléphonie mobile au Maroc
 
-Projet de contrôle continu du module **Déploiement d’applications intelligentes (MLOps)**, réalisé à l’EMSI Rabat en 2026–2027.
-
-**Réalisé par** Khouloud Najati et Yasmine Ayat  
-**Encadré par** Pr. Hafssa NACIRI
+Projet de contrôle continu du module **Déploiement d’applications intelligentes (MLOps)**, réalisé à l’EMSI Rabat durant l’année universitaire 2026–2027.
 
 ## Objectif
 
-Prévoir le nombre total d’abonnements mobiles au Maroc pour le trimestre suivant à partir des données historiques de l’ANRT. Le projet met en place une chaîne reproductible, de la préparation des données à la consultation des prévisions dans une application web.
+Prévoir le nombre total d’abonnements mobiles au Maroc pour le trimestre suivant à partir des données historiques de l’ANRT. Le projet couvre la préparation des données, l’évaluation des modèles, l’explicabilité et le déploiement d’une application de prévision.
 
 ## Données
 
-Le projet exploite le fichier `parc_telephonie_mobile.xlsx`, publié par l’ANRT sur le portail Open Data Maroc. La série nettoyée comprend **83 observations trimestrielles**, du **T1-2006 au T3-2026**. Après la création des variables temporelles, **79 observations** sont utilisables pour la modélisation, dont **63 pour l’apprentissage** et **16 pour le test**.
+Le projet exploite le fichier `parc_telephonie_mobile.xlsx`, issu des données de l’ANRT sur le [portail Open Data Maroc](https://data.gov.ma/). La série nettoyée comprend **83 observations trimestrielles**, du T1 2006 au T3 2026.
 
-[Source des données — ANRT / Open Data Maroc](https://data.gov.ma/data/dataset/parc-de-la-telephonie-mobile-2006-2022)
+Après la construction des variables historiques, **79 observations** sont utilisables pour la modélisation. Les **63 premières** servent à l’apprentissage et à la validation chronologique. Les **16 dernières** sont réservées au test.
 
 ## Résultats
 
 | Indicateur | Résultat |
-|---|---|
-| Méthode retenue pour le déploiement | Prévision naïve |
-| MAE en validation chronologique | 1 003,66 milliers d’abonnements |
-| MAPE sur le jeu de test | 3,045 % |
-| Prévision pour T4-2026 | **61,657 millions d’abonnements** |
-| Meilleur candidat AutoML | Ridge, avec `alpha = 0,01` |
-| MAPE de Ridge AutoML sur le jeu de test | 2,928 % |
+|---|---:|
+| Modèle utilisé par FastAPI sous Docker Compose | Ridge optimisé (α = 0,01) |
+| Dernier parc observé au T3 2026 | 61,657 millions d’abonnements |
+| Prévision Ridge pour le T4 2026 | **61,319 millions d’abonnements** |
+| MAE de Ridge en validation chronologique | 1 446,35 milliers d’abonnements |
+| MAE de Ridge sur le test | 1 693,73 milliers d’abonnements |
+| MAPE de Ridge sur le test | 2,928 % |
+| Meilleure MAE en validation chronologique | Méthode naïve, 1 003,66 milliers d’abonnements |
 
-La méthode naïve reprend la valeur du dernier trimestre observé. Elle a été retenue parce qu’elle obtient la plus faible MAE **en validation chronologique**, le critère fixé pour la sélection. Le candidat Ridge issu d’AutoML est conservé dans le registre MLflow pour les comparaisons futures.
+La méthode naïve, qui reprend la dernière valeur observée, obtient la plus faible MAE en validation chronologique. Ridge arrive en tête de la recherche AutoML et obtient une MAE légèrement inférieure à celle de la méthode naïve sur le jeu de test. Ridge est le modèle intégré à l’API et vérifié sous Docker Compose.
 
 ## Chaîne MLOps
 
-| Composant | Rôle dans le projet |
+| Composant | Rôle |
 |---|---|
-| **DVC** | Versionner les données et reproduire les étapes `preparer`, `entrainer`, `automl` et `expliquer`. |
-| **MLflow** | Suivre les métriques et enregistrer `parc-mobile-ridge` en version 1 avec l’alias `candidate`. |
-| **AutoML et SHAP** | Comparer 30 configurations avec `TimeSeriesSplit` et analyser les contributions des variables aux prévisions de Ridge. |
-| **FastAPI** | Exposer la prévision, les données historiques et les métriques. |
-| **Streamlit** | Afficher les indicateurs et permettre des simulations de prévision. |
-| **Docker Compose** | Lancer l’API et l’interface dans deux conteneurs reliés par un réseau interne. |
-| **Kubernetes avec Kind** | Déployer les deux services et tester la mise à l’échelle ainsi que le remplacement automatique d’un pod. |
-| **GitHub Actions** | Exécuter le pipeline en intégration continue et publier l’artefact `resultats-mlops`. |
+| DVC | Versionnement des données et reproduction des étapes `preparer`, `entrainer`, `automl` et `expliquer`. |
+| MLflow | Suivi des expériences et enregistrement de `parc-mobile-ridge` en version 1 avec l’alias `candidate`. |
+| AutoML | Évaluation de 30 configurations sur 5 découpages chronologiques avec `TimeSeriesSplit`. |
+| SHAP | Analyse des contributions des variables aux prévisions de Ridge. |
+| FastAPI | Accès aux prévisions, à l’historique et aux métriques. |
+| Streamlit | Tableau de bord interactif et simulation de prévisions. |
+| Docker Compose | Exécution locale de FastAPI et Streamlit. |
+| Kubernetes avec Kind | Tests locaux de mise à l’échelle de l’API et de remplacement automatique d’un pod. |
+| GitHub Actions | Exécution du pipeline en intégration continue et publication de l’artefact `resultats-mlops`. |
 
-## Démarrage avec Docker Compose
+## Reproduire le pipeline
 
-Depuis la racine du dépôt, avec Docker Desktop démarré et les artefacts du pipeline générés, exécuter les commandes suivantes.
-
-```powershell
-docker compose up --build -d
-docker compose ps
-```
-
-| Service | Adresse locale |
-|---|---|
-| Tableau de bord Streamlit | http://localhost:8502 |
-| Documentation Swagger de l’API | http://localhost:8000/docs |
-| Vérification de l’état de l’API | http://localhost:8000/health |
-
-Dans Streamlit, ouvrir **Prévision**, sélectionner l’année **2026** et le trimestre **4**, puis cliquer sur **Calculer la prévision** avec les valeurs historiques proposées.
-
-Pour arrêter les services, exécuter `docker compose down`.
-
-## Reproduction du pipeline
-
-Dans l’environnement Python du projet, après avoir installé les dépendances et placé le classeur ANRT dans `data/raw/`, lancer les commandes suivantes.
+Depuis la racine du dépôt, dans l’environnement Python du projet, placez le fichier `parc_telephonie_mobile.xlsx` dans `data/raw/`, puis exécutez les commandes suivantes.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -71,20 +51,41 @@ dvc dag
 dvc metrics show
 ```
 
-La commande `dvc repro` exécute les étapes dont les dépendances ou les sorties ont changé. Le fichier `dvc.lock` conserve les empreintes utilisées pour suivre l’état du pipeline.
+La commande `dvc repro` exécute les étapes dont les dépendances ou les sorties ont changé. Le fichier `dvc.lock` conserve les empreintes associées à l’état du pipeline.
+
+## Démarrer l’application
+
+Démarrez Docker Desktop. Après avoir généré les artefacts du pipeline, exécutez les commandes suivantes depuis la racine du dépôt.
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+| Service | Adresse locale |
+|---|---|
+| Tableau de bord Streamlit | [localhost:8502](http://localhost:8502) |
+| Documentation Swagger | [localhost:8000/docs](http://localhost:8000/docs) |
+| Prévision automatique | [localhost:8000/prevision](http://localhost:8000/prevision) |
+| État de l’API | [localhost:8000/health](http://localhost:8000/health) |
+
+Dans Streamlit, ouvrez l’onglet **Prévision** pour consulter le résultat automatique ou lancer une simulation. Dans Swagger, `GET /prevision` utilise les quatre derniers trimestres de l’historique et `POST /predict` accepte les valeurs saisies pour une simulation.
+
+Pour arrêter les services, exécutez `docker compose down`.
 
 ## Structure du dépôt
 
 | Fichier ou dossier | Contenu |
 |---|---|
-| `preparer.py` et `analyse.py` | Préparation et analyse exploratoire des données |
-| `entrainer.py`, `automl.py` et `expliquer.py` | Entraînement, optimisation et explicabilité |
-| `dvc.yaml` et `dvc.lock` | Définition et état du pipeline |
-| `api.py` et `app.py` | API FastAPI et interface Streamlit |
-| `Dockerfile.api`, `Dockerfile.streamlit` et `docker-compose.yml` | Construction des images et lancement des services |
-| `k8s/` | Manifestes de déploiement Kubernetes |
-| `.github/workflows/` | Workflow d’intégration continue |
+| `preparer.py`, `analyse.py` | Préparation et analyse exploratoire des données. |
+| `entrainer.py`, `automl.py`, `expliquer.py` | Entraînement, optimisation et explicabilité. |
+| `enregistrer_modele.py` | Enregistrement du modèle dans MLflow. |
+| `dvc.yaml`, `dvc.lock` | Définition et état du pipeline. |
+| `api.py`, `app.py` | API FastAPI et interface Streamlit. |
+| `Dockerfile.api`, `Dockerfile.streamlit`, `docker-compose.yml` | Construction des images et lancement des services. |
+| `k8s/` | Manifestes Kubernetes. |
+| `.github/workflows/` | Workflow d’intégration continue. |
 
 ## Limites et perspectives
 
-La solution produit une prévision à un trimestre à partir d’un historique de 83 observations. Les prochaines étapes consistent à tester une référence saisonnière, à calculer des intervalles de prévision et à suivre les erreurs lors des prochaines publications de l’ANRT.
+La série contient 83 trimestres et la prévision porte sur un trimestre à la fois. Les prochaines étapes consistent à comparer Ridge à une référence saisonnière, à calculer un intervalle de prévision et à mesurer les erreurs à chaque nouvelle publication de l’ANRT.
