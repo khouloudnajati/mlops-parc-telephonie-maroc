@@ -3,14 +3,12 @@ FROM python:3.11-slim
 WORKDIR /app
 
 COPY requirements-api.txt .
-
 RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY api.py .
-COPY models/best_model.joblib ./models/
+COPY models/automl_model.joblib ./models/
 COPY data/processed/parc_mobile.csv ./data/processed/
-COPY reports/metrics.json ./reports/
-COPY reports/prevision.json ./reports/
+COPY reports/automl_metrics.json ./reports/
 
 EXPOSE 8000
 

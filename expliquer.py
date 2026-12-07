@@ -135,7 +135,7 @@ audit = {
     "horizon": "Un trimestre",
     "validation": "TimeSeriesSplit",
     "critere_selection": "MAE_CV",
-    "modele_selectionne": (
+    "meilleur_modele_en_validation": (
         comparaison["modele_automl"]
         if comparaison["automl_retenu"]
         else comparaison["modele_reference"]

@@ -22,7 +22,7 @@ app = FastAPI(
 # 2. Chargement du modèle et des données
 
 bundle = joblib.load(
-    BASE_DIR / "models/best_model.joblib"
+    BASE_DIR / "models/automl_model.joblib"
 )
 
 modele = bundle["modele"]
@@ -34,12 +34,10 @@ df = pd.read_csv(
 )
 
 with open(
-    BASE_DIR / "reports/metrics.json",
+    BASE_DIR / "reports/automl_metrics.json",
     encoding="utf-8"
 ) as fichier:
-
     metrics = json.load(fichier)
-
 
 # 3. Schéma des données d'entrée
 
@@ -171,13 +169,40 @@ def predict(data: PredictionInput):
 
 
 # 10. Prévision automatique du prochain trimestre
-
 @app.get("/prevision")
 def prevision_automatique():
+    historique = df[["Période (à fin)", "parc_total"]].copy()
+    periodes = historique["Période (à fin)"].str.strip().str.extract(
+        r"^T([1-4])-(\d{4})$"
+    )
+    historique["trimestre"] = pd.to_numeric(periodes[0])
+    historique["annee"] = pd.to_numeric(periodes[1])
+    derniers = historique.dropna(
+        subset=["annee", "trimestre", "parc_total"]
+    ).sort_values(["annee", "trimestre"]).tail(4)
 
-    with open(
-        BASE_DIR / "reports/prevision.json",
-        encoding="utf-8"
-    ) as fichier:
+    if len(derniers) < 4:
+        raise HTTPException(
+            status_code=500,
+            detail="Il faut quatre observations pour calculer la prévision."
+        )
 
-        return json.load(fichier)
+    dernier = derniers.iloc[-1]
+    annee = int(dernier["annee"])
+    trimestre = int(dernier["trimestre"])
+
+    if trimestre == 4:
+        annee += 1
+        trimestre = 1
+    else:
+        trimestre += 1
+
+    lag_1, lag_2, lag_3, lag_4 = derniers["parc_total"].iloc[::-1].tolist()
+    return predict(PredictionInput(
+        annee=annee,
+        trimestre=trimestre,
+        lag_1=lag_1,
+        lag_2=lag_2,
+        lag_3=lag_3,
+        lag_4=lag_4,
+    ))

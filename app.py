@@ -297,7 +297,7 @@ elif page == "Performances":
 
     st.subheader("Modèle sélectionné")
 
-    st.write(metrics["Modele"])
+    st.write(metrics["modele"])
 
     if metrics["MAPE"] < 5:
         st.success("Seuil de qualité respecté : MAPE < 5 %")
