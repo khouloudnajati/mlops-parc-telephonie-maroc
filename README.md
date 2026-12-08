@@ -72,6 +72,20 @@ docker compose ps
 Dans Streamlit, ouvrez l’onglet **Prévision** pour consulter le résultat automatique ou lancer une simulation. Dans Swagger, `GET /prevision` utilise les quatre derniers trimestres de l’historique et `POST /predict` accepte les valeurs saisies pour une simulation.
 
 Pour arrêter les services, exécutez `docker compose down`.
+## Expérimentation complémentaire avec FLAML
+
+FLAML a comparé LightGBM, Random Forest et Extra Trees en validation chronologique. Il a sélectionné Random Forest (`rf`), qui obtient une MAE de 6 124,81 milliers d’abonnements et une MAPE de 10,491 % sur les 16 trimestres de test. Les résultats ont été suivis dans MLflow, dans le run `FLAML_MAE` de l’expérience `Parc_Mobile_FLAML`.
+
+Cette expérience s’exécute localement. L’API FastAPI utilise Ridge optimisé (α = 0,01), dont la MAPE sur le même jeu de test est de 2,928 %.
+
+Après avoir installé les dépendances du projet et exécuté `dvc repro`, lancer l’expérience depuis la racine du dépôt.
+
+```powershell
+python -m pip install "flaml[automl]==2.8.0"
+python .\automl_flaml.py
+```
+
+Le script exporte les métriques dans `reports/flaml_metrics.json`.
 
 ## Structure du dépôt
 
