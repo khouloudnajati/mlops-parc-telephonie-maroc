@@ -97,8 +97,8 @@ stages:
       size: 8955
     - path: expliquer.py
       hash: md5
-      md5: 6c5d07e315ea13d3a57a168013cefa93
-      size: 3884
+      md5: fa9187e1820e2a5d80040cb5daee5597
+      size: 3895
     - path: models/automl_model.joblib
       hash: md5
       md5: 17954341a903a418ff6e1d5c6d5a774e
@@ -110,8 +110,8 @@ stages:
     outs:
     - path: reports/audit_model.json
       hash: md5
-      md5: 5833f4368f83de47c01fc5ce474af9bc
-      size: 605
+      md5: ef4c6068d54c24c99531f8f45e451f18
+      size: 616
     - path: reports/figures/09_shap_importance.png
       hash: md5
       md5: 56245771054140b6e18e35e6b1691506
@@ -128,3 +128,19 @@ stages:
       hash: md5
       md5: 7e05cf3a4579a1fcddf259410e31ad9e
       size: 250
+  flaml:
+    cmd: python automl_flaml.py
+    deps:
+    - path: automl_flaml.py
+      hash: md5
+      md5: 3a36f87fe21e319bdd286bd04d70a94a
+      size: 3307
+    - path: data/processed/parc_mobile.csv
+      hash: md5
+      md5: 219c6645ca809f9f044416d664654e19
+      size: 8955
+    outs:
+    - path: reports/flaml_metrics.json
+      hash: md5
+      md5: a4cbc2cddbe7d37a2646ba2d467c2636
+      size: 131

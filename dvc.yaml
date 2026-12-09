@@ -37,6 +37,15 @@ stages:
       - reports/automl_metrics.json:
           cache: false
 
+  flaml:
+    cmd: python automl_flaml.py
+    deps:
+      - automl_flaml.py
+      - data/processed/parc_mobile.csv
+    metrics:
+      - reports/flaml_metrics.json:
+          cache: false
+
   expliquer:
     cmd: python expliquer.py
     deps:
